@@ -3,14 +3,9 @@ import { App } from '@capacitor/app';
 import { Share } from '@capacitor/share';
 import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
 import { StatusBar, Style } from '@capacitor/status-bar';
-import { AdMob, BannerAdPosition, BannerAdSize, BannerAdPluginEvents } from '@capacitor-community/admob';
 
 const BabyPrint = registerPlugin('BabyPrint');
 
-let admobInitialized = false;
-let bannerCreated = false;
-let sizeListenerRegistered = false;
-let bannerSizeCallback = null;
 let backListenerRegistered = false;
 let backHandlerCallback = null;
 
@@ -22,16 +17,6 @@ const THEME_SURFACE_COLORS = {
 
 function isNative() {
   return Capacitor.isNativePlatform();
-}
-
-function emitBannerHeight(height) {
-  if (typeof bannerSizeCallback === 'function') {
-    bannerSizeCallback(Math.max(0, Number(height || 0)));
-  }
-}
-
-function onBannerSizeChange(cb) {
-  bannerSizeCallback = cb;
 }
 
 async function initStatusBar(genderMode = 'SURPRISE') {
@@ -84,72 +69,6 @@ async function registerBackHandler(handler) {
   }
 }
 
-async function initAdMob() {
-  if (!isNative() || admobInitialized) return admobInitialized;
-  try {
-    if (!sizeListenerRegistered) {
-      sizeListenerRegistered = true;
-      await AdMob.addListener(BannerAdPluginEvents.SizeChanged, (info) => {
-        emitBannerHeight(info?.height || 0);
-      });
-      await AdMob.addListener(BannerAdPluginEvents.FailedToLoad, () => {
-        bannerCreated = false;
-        emitBannerHeight(0);
-      });
-    }
-    await AdMob.initialize({
-      initializeForTesting: true,
-    });
-    admobInitialized = true;
-    return true;
-  } catch (err) {
-    console.warn('BabyNative initAdMob warning:', err?.message || err);
-    return false;
-  }
-}
-
-async function showBanner(adId) {
-  if (!isNative()) return false;
-  try {
-    if (!admobInitialized) {
-      const ok = await initAdMob();
-      if (!ok) return false;
-    }
-    if (bannerCreated) {
-      await AdMob.resumeBanner();
-      return true;
-    }
-    const unitId = adId || window.BabyMonetization?.ADMOB_TEST_BANNER_ANDROID || 'ca-app-pub-3940256099942544/6300978111';
-    await AdMob.showBanner({
-      adId: unitId,
-      adSize: BannerAdSize.ADAPTIVE_BANNER,
-      position: BannerAdPosition.BOTTOM_CENTER,
-      margin: 0,
-      isTesting: true,
-    });
-    bannerCreated = true;
-    return true;
-  } catch (err) {
-    bannerCreated = false;
-    emitBannerHeight(0);
-    console.warn('BabyNative showBanner warning:', err?.message || err);
-    return false;
-  }
-}
-
-async function hideBanner() {
-  if (!isNative()) return false;
-  emitBannerHeight(0);
-  if (!bannerCreated) return true;
-  try {
-    await AdMob.hideBanner();
-    return true;
-  } catch (err) {
-    console.warn('BabyNative hideBanner warning:', err?.message || err);
-    return false;
-  }
-}
-
 async function printHtml({ html, jobName = 'BabyTrack-PDF' }) {
   if (!html || !String(html).trim()) {
     return { ok: false, error: 'Documento vacío.' };
@@ -165,7 +84,6 @@ async function printHtml({ html, jobName = 'BabyTrack-PDF' }) {
     }
   }
 
-  // Fallback web/escritorio mediante iframe oculto con window.print()
   try {
     if (typeof document !== 'undefined') {
       const iframe = document.createElement('iframe');
@@ -254,7 +172,7 @@ async function shareImageAndText({ title, text, dataUrl, fileName = 'babytrack-t
         directory: Directory.Cache,
       });
       await Share.share({
-        title: title || 'BabyTrack',
+        title: title || 'Mi BabyTrack',
         text: text || '',
         files: [saved.uri],
         dialogTitle: 'Compartir con familia por WhatsApp',
@@ -268,7 +186,6 @@ async function shareImageAndText({ title, text, dataUrl, fileName = 'babytrack-t
     }
   }
 
-  // Fallback web/escritorio: descargar PNG + abrir WhatsApp Web
   try {
     const a = document.createElement('a');
     a.href = dataUrl;
@@ -288,10 +205,6 @@ window.BabyNative = {
   initStatusBar,
   syncStatusBarTheme,
   registerBackHandler,
-  initAdMob,
-  showBanner,
-  hideBanner,
-  onBannerSizeChange,
   printHtml,
   exportTextFile,
   shareImageAndText,

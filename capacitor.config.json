@@ -1,6 +1,6 @@
 {
-  "appId": "com.babytrack.app",
-  "appName": "BabyTrack",
+  "appId": "com.babytrack.personal",
+  "appName": "Mi BabyTrack",
   "webDir": "www",
   "server": {
     "androidScheme": "https"

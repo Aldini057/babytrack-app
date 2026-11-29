@@ -3,13 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>BabyTrack — Diario Prenatal y Recuerdos</title>
+  <title>Mi BabyTrack — Nuestro Diario Prenatal</title>
   <link rel="stylesheet" href="vendor/tailwind.css">
   <script src="js/version.js"></script>
   <script src="js/calculator.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/calendar.js"></script>
-  <script src="js/payments.js"></script>
   <script src="js/db.js"></script>
   <script src="js/share_card.js"></script>
   <script src="js/export_pdf.js"></script>
@@ -70,19 +69,18 @@
           </svg>
         </div>
         <div>
-          <h1 class="text-base font-bold font-serif-editorial tracking-tight leading-none text-theme-ink">BabyTrack</h1>
-          <p class="text-[10px] font-semibold text-theme-muted mt-0.5">Diario Privado en tu Teléfono</p>
+          <h1 class="text-base font-bold font-serif-editorial tracking-tight leading-none text-theme-ink">Mi BabyTrack</h1>
+          <p class="text-[10px] font-semibold text-theme-muted mt-0.5">Nuestro Diario Prenatal</p>
         </div>
       </div>
       <div class="flex items-center space-x-1.5">
-        <button x-show="!state.settings.adsRemoved" @click="showTipModal = true" class="px-2.5 py-1 rounded-full text-[11px] font-bold border border-amber-300/80 bg-theme-sticky text-amber-900 shadow-2xs">☕ Apoyar</button>
         <button @click="openCalibrate()" class="px-2.5 py-1 rounded-full text-[11px] font-bold border border-theme bg-theme-surface text-theme-ink">⚙️</button>
       </div>
     </div>
   </header>
 
   <!-- CONTENIDO PRINCIPAL -->
-  <main class="max-w-lg mx-auto px-4 py-4 space-y-4 transition-all duration-200" :style="'padding-bottom: ' + (88 + effectiveBottomAdHeight) + 'px'">
+  <main class="max-w-lg mx-auto px-4 py-4 pb-24 space-y-4">
 
     <!-- ================================================================== -->
     <!-- TAB 1: INICIO (SCRAPBOOK + SEMILLITA COMPAÑERA)                    -->
@@ -188,18 +186,18 @@
         <button @click="openShareCardModal()" class="w-full py-2.5 px-3 rounded-xl bg-theme-accent text-white text-xs font-bold text-center shadow-2xs">📲 Crear Tarjeta WhatsApp</button>
       </div>
 
-      <!-- Sistema Dual de Exportación (Crudo Gratis vs Libro de Oro $49 MXN) -->
+      <!-- Exportación en PDF (Expediente Clínico y Libro de Oro Familiar) -->
       <div class="scrapbook-card p-4 space-y-2.5">
         <div class="flex items-center space-x-2.5">
           <div class="w-10 h-10 rounded-xl bg-theme-primary-light border border-theme flex items-center justify-center text-xl">📖</div>
           <div>
             <h3 class="text-sm font-bold font-serif-editorial text-theme-ink">Exportar Datos y Recuerdos en PDF</h3>
-            <p class="text-[11px] text-theme-muted">Reporte clínico gratuito o Libro Editorial listo para imprimir</p>
+            <p class="text-[11px] text-theme-muted">Expediente clínico para el doctor o Libro de Oro ilustrado</p>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2">
-          <button @click="downloadRawClinicalReport()" class="py-2 px-2.5 rounded-xl bg-theme-kraft text-theme-ink border border-theme text-xs font-bold">📄 Clínico Crudo (Gratis)</button>
-          <button @click="showBookModal = true" class="py-2 px-2.5 rounded-xl bg-theme-primary text-white text-xs font-bold shadow-2xs" x-text="state.settings.premiumBookUnlocked ? '✨ Libro de Oro (PDF)' : '✨ Libro de Oro ($49)'"></button>
+          <button @click="downloadRawClinicalReport()" class="py-2 px-2.5 rounded-xl bg-theme-kraft text-theme-ink border border-theme text-xs font-bold">📄 Expediente Clínico</button>
+          <button @click="showBookModal = true" class="py-2 px-2.5 rounded-xl bg-theme-primary text-white text-xs font-bold shadow-2xs">✨ Libro de Oro</button>
         </div>
       </div>
 
@@ -419,10 +417,10 @@
         <!-- Cronómetro de Contracciones -->
         <div class="scrapbook-card p-4 space-y-3">
           <div class="flex justify-between items-center">
-            <div>
-              <h3 class="text-sm font-bold font-serif-editorial text-theme-ink">⏱️ Cronómetro de Contracciones</h3>
-              <p class="text-[11px] text-theme-muted">Mide duración e intervalo (sin anuncios)</p>
-            </div>
+              <div>
+                <h3 class="text-sm font-bold font-serif-editorial text-theme-ink">⏱️ Cronómetro de Contracciones</h3>
+                <p class="text-[11px] text-theme-muted">Mide duración e intervalo entre contracciones</p>
+              </div>
             <p class="text-2xl font-black font-serif-editorial" :class="contractionTimer.active ? 'text-rose-700' : 'text-theme-ink'" x-text="formatSeconds(contractionTimer.elapsedSeconds)"></p>
           </div>
           <button @click="toggleContractionTimer()" :class="contractionTimer.active ? 'bg-rose-700' : 'bg-amber-600'" class="w-full py-3 rounded-2xl text-white text-xs font-extrabold shadow-2xs" x-text="contractionTimer.active ? '⏹️ Terminó Contracción (Guardar)' : '▶️ Iniciar Contracción'"></button>
@@ -446,7 +444,7 @@
     </section>
 
     <!-- ================================================================== -->
-    <!-- TAB 3: CHECKLIST & AFILIADOS AMAZON MX                             -->
+    <!-- TAB 3: CHECKLIST & PRESUPUESTO FAMILIAR                            -->
     <!-- ================================================================== -->
     <section x-show="activeTab === 'checklist'" x-cloak class="space-y-3">
       <div class="scrapbook-card washi-tape p-4 pt-5 space-y-2.5">
@@ -481,14 +479,11 @@
               <div class="flex-1 min-w-0">
                 <p class="text-xs font-bold text-theme-ink" :class="item.isCompleted ? 'line-through opacity-60' : ''" x-text="item.itemName"></p>
                 <p class="text-[10px] text-theme-muted" x-text="item.description + ' · Est. $' + Number(item.estimatedCostMxn || 0).toLocaleString('es-MX') + ' MXN'"></p>
-                <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
-                  <template x-if="item.isCompleted">
-                    <span class="inline-flex items-center gap-1">
-                      <span class="px-2 py-0.5 rounded-md bg-theme-primary-light border border-theme text-theme-primary text-[10px] font-extrabold" x-text="Number(item.actualCostMxn || 0) === 0 ? '🎁 Regalo ($0 MXN)' : ('✅ Pagado: $' + Number(item.actualCostMxn || 0).toLocaleString('es-MX') + ' MXN')"></span>
-                      <button type="button" @click="openChecklistCostModal(item, true)" class="px-2 py-0.5 rounded-md bg-theme-kraft border border-theme text-theme-ink text-[10px] font-bold">✏️ Editar costo</button>
-                    </span>
-                  </template>
-                  <a :href="amazonLink(item)" target="_blank" class="inline-block px-2.5 py-0.5 rounded-md bg-theme-sticky border border-amber-300/80 text-amber-950 text-[10px] font-bold">🛒 Ver opciones en Amazon MX</a>
+                <div class="flex flex-wrap items-center gap-1.5 mt-1.5" x-show="item.isCompleted">
+                  <span class="inline-flex items-center gap-1">
+                    <span class="px-2 py-0.5 rounded-md bg-theme-primary-light border border-theme text-theme-primary text-[10px] font-extrabold" x-text="Number(item.actualCostMxn || 0) === 0 ? '🎁 Regalo ($0 MXN)' : ('✅ Pagado: $' + Number(item.actualCostMxn || 0).toLocaleString('es-MX') + ' MXN')"></span>
+                    <button type="button" @click="openChecklistCostModal(item, true)" class="px-2 py-0.5 rounded-md bg-theme-kraft border border-theme text-theme-ink text-[10px] font-bold">✏️ Editar costo</button>
+                  </span>
                 </div>
               </div>
             </div>
@@ -542,8 +537,8 @@
 
   </main>
 
-  <!-- BARRA DE NAVEGACIÓN INFERIOR (iconos dibujados a mano + elevación automática encima del banner) -->
-  <nav class="fixed left-0 right-0 z-30 bg-theme-surface/95 backdrop-blur-md border-t-2 border-dashed border-theme transition-all duration-200" :class="effectiveBottomAdHeight === 0 ? 'pb-safe' : ''" :style="'bottom: ' + effectiveBottomAdHeight + 'px'">
+  <!-- BARRA DE NAVEGACIÓN INFERIOR -->
+  <nav class="fixed bottom-0 left-0 right-0 z-30 bg-theme-surface/95 backdrop-blur-md border-t-2 border-dashed border-theme pb-safe">
     <div class="max-w-lg mx-auto grid grid-cols-4 gap-1 px-2 py-1.5">
       <button @click="activeTab = 'inicio'" :class="activeTab === 'inicio' ? 'text-theme-primary font-extrabold' : 'text-theme-muted'" class="flex flex-col items-center py-1 text-[11px]">
         <svg viewBox="0 0 24 24" class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -571,17 +566,6 @@
       </button>
     </div>
   </nav>
-
-  <!-- BANNER INFERIOR ÉTICO (En Android el banner AdMob real va hasta abajo; en navegador se previsualiza aquí) -->
-  <div x-show="!hideAdsForEthics && !isNativeApp" x-cloak class="fixed bottom-0 left-0 right-0 z-20 bg-theme-surface border-t border-theme h-[38px]">
-    <div class="max-w-lg mx-auto px-3 h-full flex items-center justify-between text-[10px]">
-      <div class="flex items-center space-x-2">
-        <span class="px-1.5 py-0.5 bg-theme-kraft text-theme-muted rounded font-bold">Anuncio</span>
-        <span class="text-theme-muted font-medium">Banner AdMob pegado abajo (sube el menú)</span>
-      </div>
-      <button @click="showBookModal = true" class="text-theme-primary font-bold underline">Quitar con Libro $49</button>
-    </div>
-  </div>
 
   <!-- ==================================================================== -->
   <!-- MODALES & DRAWERS (Misma funcionalidad exacta, estilo Scrapbook)     -->
@@ -618,73 +602,41 @@
     </div>
   </div>
 
-  <!-- Modal Libro de Oro ($49 MXN) -->
+  <!-- Modal Libro de Oro (Edición Familiar) -->
   <div x-show="showBookModal" x-cloak class="fixed inset-0 z-50 bg-[#2A201B]/60 flex items-center justify-center p-4">
     <div @click.outside="showBookModal = false" class="scrapbook-card washi-tape max-w-md w-full p-5 pt-6 space-y-3">
       <div class="flex items-center justify-between gap-2">
         <h3 class="text-base font-bold font-serif-editorial text-theme-ink">✨ El Libro de Oro del Embarazo</h3>
-        <span x-show="state.settings.premiumBookUnlocked" class="scrapbook-stamp px-2 py-0.5 text-[10px] font-extrabold">Desbloqueado</span>
+        <span class="scrapbook-stamp px-2 py-0.5 text-[10px] font-extrabold">Edición Familiar</span>
       </div>
-      <p class="text-xs text-theme-muted">Genera un PDF ilustrado por capítulos y semanas con tus ecos, fotos, cartas de Mamá y Papá y hoja final de huellitas, listo para imprimir y empastar.</p>
-      <div x-show="!state.settings.premiumBookUnlocked" class="sticky-note p-3 text-xs space-y-1">
-        <p class="font-extrabold text-amber-950">Incluye de regalo:</p>
-        <p class="text-amber-900">✓ Desbloqueo permanente por un único pago de <strong>$49 MXN</strong>.</p>
-        <p class="text-amber-900">✓ Eliminación para siempre del banner inferior de anuncios.</p>
-      </div>
-      <div x-show="!state.settings.premiumBookUnlocked" class="grid grid-cols-2 gap-2">
-        <button @click="openMemoryBook(true)" class="py-2.5 rounded-xl bg-theme-kraft border border-theme text-theme-ink text-xs font-bold">👀 Vista Previa Gratis</button>
-        <button @click="unlockMemoryBookDemo()" class="py-2.5 rounded-xl bg-theme-primary text-white text-xs font-extrabold">💳 Desbloquear ($49)</button>
-      </div>
-      <div x-show="state.settings.premiumBookUnlocked" class="grid grid-cols-2 gap-2">
-        <button @click="openMemoryBook(true)" class="py-2.5 rounded-xl bg-theme-kraft border border-theme text-theme-ink text-xs font-bold">📖 Ver Libro Completo</button>
+      <p class="text-xs text-theme-muted">Genera un PDF ilustrado por capítulos y semanas con tus ecos, fotos, cartas de Mamá y Papá y hoja final de huellitas, listo para guardar o imprimir.</p>
+      <div class="grid grid-cols-2 gap-2">
+        <button @click="openMemoryBook()" class="py-2.5 rounded-xl bg-theme-kraft border border-theme text-theme-ink text-xs font-bold">📖 Ver Libro Completo</button>
         <button @click="showBookModal = false; printMemoryBook()" class="py-2.5 rounded-xl bg-theme-primary text-white text-xs font-extrabold">🖨️ Imprimir / PDF</button>
       </div>
       <button @click="showBookModal = false" class="w-full py-1.5 text-xs text-theme-muted font-bold">Cerrar</button>
     </div>
   </div>
 
-  <!-- Modal Interno de Vista Previa del Libro de Oro (Con Marca de Agua si no está desbloqueado) -->
+  <!-- Visor Interno del Libro de Oro -->
   <div x-show="showBookPreviewModal" x-cloak class="fixed inset-0 z-50 bg-[#2A201B]/90 flex flex-col">
     <div class="bg-theme-surface border-b-2 border-dashed border-theme px-4 py-2.5 flex items-center justify-between gap-2">
       <div class="min-w-0">
-        <h3 class="text-sm font-bold font-serif-editorial text-theme-ink truncate" x-text="state.settings.premiumBookUnlocked ? '✨ Libro de Oro · Edición Completa' : '👀 Vista Previa Gratuita · Libro de Oro'"></h3>
-        <p class="text-[10px] font-bold" :class="state.settings.premiumBookUnlocked ? 'text-theme-accent' : 'text-amber-800'" x-text="state.settings.premiumBookUnlocked ? 'Sin marca de agua · Listo para guardar en PDF o imprimir' : 'Muestra con marca de agua · Impresión bloqueada'"></p>
+        <h3 class="text-sm font-bold font-serif-editorial text-theme-ink truncate">✨ El Libro de Oro · Edición Familiar</h3>
+        <p class="text-[10px] font-bold text-theme-accent">Listo para guardar como PDF o imprimir</p>
       </div>
       <button @click="showBookPreviewModal = false" class="px-2.5 py-1 rounded-xl bg-theme-kraft border border-theme text-xs font-extrabold text-theme-ink">✕ Cerrar</button>
     </div>
 
     <div class="relative flex-1 bg-theme-app overflow-hidden">
-      <iframe sandbox="" :srcdoc="bookPreviewHtml" title="Vista previa del Libro de Oro" class="w-full h-full border-0 bg-white"></iframe>
-      <div x-show="!state.settings.premiumBookUnlocked" class="pointer-events-none select-none absolute inset-0 flex flex-col justify-around items-center overflow-hidden p-4" aria-hidden="true">
-        <span class="px-4 py-1.5 rounded-xl border-2 border-dashed border-amber-800/25 text-amber-900/20 font-black text-base tracking-widest uppercase -rotate-12">VISTA PREVIA · BABYTRACK</span>
-        <span class="px-4 py-1.5 rounded-xl border-2 border-dashed border-amber-800/25 text-amber-900/20 font-black text-base tracking-widest uppercase -rotate-12">DESBLOQUEA POR $49 MXN</span>
-      </div>
+      <iframe sandbox="" :srcdoc="bookPreviewHtml" title="Vista del Libro de Oro" class="w-full h-full border-0 bg-white"></iframe>
     </div>
 
     <div class="bg-theme-surface border-t-2 border-dashed border-theme p-3 pb-safe">
-      <div x-show="!state.settings.premiumBookUnlocked" class="max-w-lg mx-auto space-y-2">
-        <p class="text-[11px] text-center text-theme-muted">🔒 Desbloquea para quitar la marca de agua, habilitar <strong>Guardar como PDF / Imprimir</strong> y eliminar anuncios.</p>
-        <button @click="unlockMemoryBookDemo()" class="w-full py-3 rounded-2xl bg-theme-primary text-white text-xs font-extrabold shadow-theme">💳 Desbloquear e Imprimir PDF ($49 MXN)</button>
-      </div>
-      <div x-show="state.settings.premiumBookUnlocked" class="max-w-lg mx-auto grid grid-cols-2 gap-2">
+      <div class="max-w-lg mx-auto grid grid-cols-2 gap-2">
         <button @click="showBookPreviewModal = false" class="py-2.5 rounded-xl bg-theme-kraft border border-theme text-theme-ink text-xs font-bold">Volver</button>
         <button @click="printMemoryBook()" class="py-2.5 rounded-xl bg-theme-primary text-white text-xs font-extrabold shadow-2xs">🖨️ Imprimir / Guardar PDF</button>
       </div>
-    </div>
-  </div>
-
-  <!-- Modal Tarro de Propinas -->
-  <div x-show="showTipModal" x-cloak class="fixed inset-0 z-50 bg-[#2A201B]/60 flex items-center justify-center p-4">
-    <div @click.outside="showTipModal = false" class="scrapbook-card washi-tape max-w-sm w-full p-5 pt-6 space-y-3 text-center">
-      <div class="text-3xl">☕</div>
-      <h3 class="text-base font-bold font-serif-editorial text-theme-ink">Apoya a BabyTrack</h3>
-      <p class="text-xs text-theme-muted">Tu aportación voluntaria quita los anuncios para siempre y ayuda a mantener la app accesible.</p>
-      <div class="grid grid-cols-3 gap-2">
-        <button @click="supportWithTip(29)" class="py-2.5 rounded-xl bg-theme-sticky border border-amber-300/70 text-amber-950 text-xs font-extrabold">☕ $29</button>
-        <button @click="supportWithTip(69)" class="py-2.5 rounded-xl bg-theme-kraft border border-theme text-theme-ink text-xs font-extrabold">🍼 $69</button>
-        <button @click="supportWithTip(149)" class="py-2.5 rounded-xl bg-theme-primary text-white text-xs font-extrabold">🌟 $149</button>
-      </div>
-      <button @click="showTipModal = false" class="text-xs text-theme-muted font-bold">Ahora no</button>
     </div>
   </div>
 
@@ -713,7 +665,7 @@
           <button @click="saveCalibration(false)" class="w-1/2 py-2 bg-theme-kraft border border-theme rounded-xl font-bold">Guardar FPP</button>
           <button @click="saveCalibration(true)" class="w-1/2 py-2 bg-theme-primary text-white rounded-xl font-bold">Calibrar Semanas</button>
         </div>
-        <p class="text-[10px] text-center text-theme-muted pt-2 border-t border-dashed border-theme" x-text="'BabyTrack v' + (window.BABYTRACK_VERSION?.versionName || '0.7.0') + ' (build ' + (window.BABYTRACK_VERSION?.versionCode || 9) + ') · ' + (window.BABYTRACK_VERSION?.stage || 'Beta')"></p>
+        <p class="text-[10px] text-center text-theme-muted pt-2 border-t border-dashed border-theme" x-text="'Mi BabyTrack v' + (window.BABYTRACK_VERSION?.versionName || '1.0.0') + ' · Edición Personal'"></p>
       </div>
     </div>
   </div>

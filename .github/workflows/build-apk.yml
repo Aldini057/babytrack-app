@@ -1,18 +1,18 @@
-name: Compilar APK de BabyTrack Android
+name: Compilar APK de Mi BabyTrack Personal
 
 on:
   push:
     branches:
-      - main
+      - personal
     tags:
-      - "v*"
+      - "personal-v*"
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  build-android-apk:
+  build-personal-apk:
     runs-on: ubuntu-latest
 
     steps:
@@ -24,10 +24,8 @@ jobs:
         run: |
           APP_VER=$(node -p "require('./package.json').version")
           APP_CODE=$(node -p "require('./package.json').androidVersionCode || 1")
-          IS_PRE=$( [[ "$APP_VER" == 0.* || "$APP_VER" == *-* ]] && echo "true" || echo "false" )
           echo "version=$APP_VER" >> "$GITHUB_OUTPUT"
           echo "code=$APP_CODE" >> "$GITHUB_OUTPUT"
-          echo "prerelease=$IS_PRE" >> "$GITHUB_OUTPUT"
 
       - name: Configurar Node.js 22
         uses: actions/setup-node@v4
@@ -48,10 +46,10 @@ jobs:
           ./scripts/build-web.sh
           npx cap sync android
 
-      - name: Ejecutar pruebas de lógica obstétrica, versiones y exportación
+      - name: Ejecutar pruebas de edición personal
         run: npm test
 
-      - name: Restaurar llave de firma fija (evita conflictos de actualización en Android)
+      - name: Restaurar llave de firma fija (evita conflictos al actualizar Mi BabyTrack)
         env:
           KEYSTORE_B64: ${{ secrets.BABYTRACK_DEBUG_KEYSTORE_B64 }}
         run: |
@@ -61,48 +59,48 @@ jobs:
             echo "Keystore fijo restaurado correctamente."
           fi
 
-      - name: Compilar APK de pruebas (assembleDebug)
+      - name: Compilar APK Personal (assembleDebug)
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
 
-      - name: Renombrar APK listo para instalar y rollback
+      - name: Renombrar APK Personal listo para instalar
         run: |
           mkdir -p dist
-          cp android/app/build/outputs/apk/debug/app-debug.apk dist/BabyTrack-debug.apk
-          cp android/app/build/outputs/apk/debug/app-debug.apk "dist/BabyTrack-v${{ steps.meta.outputs.version }}-debug.apk"
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/Mi-BabyTrack-Personal.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk "dist/Mi-BabyTrack-Personal-v${{ steps.meta.outputs.version }}.apk"
 
       - name: Subir APK como Artefacto de GitHub Actions
         uses: actions/upload-artifact@v4
         with:
-          name: BabyTrack-Android-APK-v${{ steps.meta.outputs.version }}
-          path: dist/BabyTrack-v${{ steps.meta.outputs.version }}-debug.apk
+          name: Mi-BabyTrack-Personal-APK-v${{ steps.meta.outputs.version }}
+          path: dist/Mi-BabyTrack-Personal-v${{ steps.meta.outputs.version }}.apk
           retention-days: 90
 
-      - name: Actualizar última compilación móvil (latest-apk en pushes a main)
+      - name: Publicar Release exclusivo de Mi BabyTrack Personal (rama personal)
         if: github.ref_type == 'branch'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: latest-apk
-          name: "BabyTrack Android APK (Última compilación · v${{ steps.meta.outputs.version }})"
+          tag_name: personal-apk
+          name: "Mi BabyTrack · Edición Personal (v${{ steps.meta.outputs.version }})"
           body: |
-            Última compilación automática desde `main` (`v${{ steps.meta.outputs.version }}`, Android `versionCode ${{ steps.meta.outputs.code }}`).
-            Compatible con Android 6.0 hasta Android 14 (MagicOS 8) y 15.
-          files: dist/BabyTrack-debug.apk
-          prerelease: true
+            Edición privada **Mi BabyTrack (`com.babytrack.personal`)** — 100% libre de anuncios, donaciones, cobros y enlaces comerciales, con el Libro de Oro siempre desbloqueado.
+            Se instala de forma independiente junto a la versión comercial sin mezclar datos.
+          files: dist/Mi-BabyTrack-Personal.apk
+          prerelease: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Publicar Release histórico versionado (tags v* para rollback)
+      - name: Publicar Release etiquetado de Mi BabyTrack Personal (tags personal-v*)
         if: github.ref_type == 'tag'
         uses: softprops/action-gh-release@v2
         with:
-          name: "BabyTrack v${{ steps.meta.outputs.version }} (build ${{ steps.meta.outputs.code }})"
+          name: "Mi BabyTrack Personal v${{ steps.meta.outputs.version }} (build ${{ steps.meta.outputs.code }})"
           body: |
-            Versión etiquetada `${{ github.ref_name }}` (`versionCode ${{ steps.meta.outputs.code }}`).
-            Consulta todos los cambios en `CHANGELOG.md`. Este APK permanece guardado de forma permanente por si necesitas hacer rollback.
-          files: dist/BabyTrack-v${{ steps.meta.outputs.version }}-debug.apk
-          prerelease: ${{ steps.meta.outputs.prerelease }}
+            Edición privada etiquetada `${{ github.ref_name }}` (`com.babytrack.personal`, `versionCode ${{ steps.meta.outputs.code }}`).
+            Sin anuncios, sin cobros, sin donaciones ni enlaces externos de tiendas.
+          files: dist/Mi-BabyTrack-Personal-v${{ steps.meta.outputs.version }}.apk
+          prerelease: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

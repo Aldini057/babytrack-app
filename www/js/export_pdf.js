@@ -1,4 +1,4 @@
-// BabyTrack Mobile — Sistema Dual de Exportación (Opción A: Clínico Crudo Gratis | Opción B: Libro de Oro Editorial)
+// Mi BabyTrack (Edición Personal) — Exportación PDF (Expediente Clínico y Libro de Oro Familiar)
 window.BabyExport = (() => {
   function esc(str) {
     return String(str || '')
@@ -8,7 +8,6 @@ window.BabyExport = (() => {
       .replace(/"/g, '&quot;');
   }
 
-  // Opción A: Expediente Clínico en Crudo (100% Gratuito, blanco y negro, sin diseño editorial)
   function buildRawClinicalHtml(state, metrics) {
     const s = state.settings;
     const appts = [...(state.appointments || [])].sort((a, b) => a.appointmentDate.localeCompare(b.appointmentDate));
@@ -19,7 +18,7 @@ window.BabyExport = (() => {
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<title>Expediente Clínico Crudo - BabyTrack</title>
+<title>Expediente Clínico - Mi BabyTrack</title>
 <style>
   @page { size: letter; margin: 15mm; }
   body { font-family: Arial, sans-serif; color: #111; padding: 20px; line-height: 1.4; max-width: 800px; margin: 0 auto; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -34,10 +33,10 @@ window.BabyExport = (() => {
 </head>
 <body>
   <div class="no-print" style="margin-bottom:16px;padding:10px;background:#f3f4f6;border:1px solid #d1d5db;border-radius:8px;display:flex;justify-content:space-between;align-items:center;">
-    <span style="font-size:12px;"><strong>Expediente Clínico en Crudo (Gratuito)</strong> · Usa Imprimir / Guardar como PDF</span>
+    <span style="font-size:12px;"><strong>Expediente Clínico Obstétrico</strong> · Usa Imprimir / Guardar como PDF</span>
     <button onclick="window.print()" style="padding:6px 12px;background:#111;color:#fff;border:none;border-radius:6px;font-weight:bold;cursor:pointer;">🖨️ Imprimir / Guardar PDF</button>
   </div>
-  <h1>REPORTE CLÍNICO OBSTÉTRICO (DATOS EN CRUDO)</h1>
+  <h1>REPORTE CLÍNICO OBSTÉTRICO</h1>
   <div class="meta">
     <strong>Paciente (Mamá):</strong> ${esc(s.momName)} | <strong>Tipo de sangre:</strong> ${esc(s.momBloodType || 'No especificado')} |
     <strong>FPP:</strong> ${esc(s.dueDate)} | <strong>Edad Gestacional:</strong> ${metrics.weeks} sem + ${metrics.days} días<br>
@@ -94,8 +93,7 @@ window.BabyExport = (() => {
 </html>`;
   }
 
-  // Opción B: El Libro de Oro del Embarazo ($49 MXN — Edición Editorial Scrapbook para Imprimir)
-  function buildMemoryBookHtml(state, metrics, isPreview = false) {
+  function buildMemoryBookHtml(state, metrics) {
     const s = state.settings;
     const accents = {
       BOY: { bg: '#EAE5DD', paper: '#FCFBF7', accent: '#3B6E8C', soft: '#E8F1F6', border: '#CBD6DD', tape: 'rgba(154,189,207,0.75)' },
@@ -108,52 +106,11 @@ window.BabyExport = (() => {
     const familyNotes = (state.journal || []).filter(n => n.authorRole === 'FAMILIA');
     const moments = state.moments || [];
 
-    // Construir línea de tiempo por semanas donde haya cualquier recuerdo
     const timelineEvents = [
       ...ultrasounds.map(u => ({ week: u.gestationalWeek, day: u.gestationalDay, date: u.studyDate, kind: '👶 Ultrasonido', title: u.title, body: u.summaryNotes, images: (u.attachments || []).filter(a => a.fileCategory === 'IMAGE').map(a => a.dataUrl) })),
       ...moments.map(m => ({ week: m.gestationalWeek, day: m.gestationalDay, date: m.momentDate, kind: '📸 Momento Especial', title: m.title, body: m.caption, images: m.imageDataUrl ? [m.imageDataUrl] : [] })),
       ...parentNotes.map(n => ({ week: n.gestationalWeek, day: n.gestationalDay, date: (n.createdAt || '').slice(0, 10), kind: n.authorRole === 'MAMA' ? '💌 Carta de Mamá' : '💙 Carta de Papá', title: n.title, body: n.content, images: n.attachedImageDataUrl ? [n.attachedImageDataUrl] : [] }))
     ].sort((a, b) => a.week - b.week || a.day - b.day);
-
-    const previewWatermarkCss = isPreview ? `
-  .preview-watermark-layer {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 9999;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-around;
-    align-items: center;
-    overflow: hidden;
-  }
-  .preview-watermark-stamp {
-    font-family: Arial, sans-serif;
-    font-size: 22px;
-    font-weight: 900;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: rgba(180, 83, 9, 0.16);
-    border: 2px dashed rgba(180, 83, 9, 0.22);
-    padding: 8px 18px;
-    border-radius: 12px;
-    transform: rotate(-22deg);
-    white-space: nowrap;
-    user-select: none;
-  }` : '';
-
-    const previewBannerHtml = isPreview
-      ? `<div class="watermark">
-          <span>🔒 <strong>VISTA PREVIA CON MARCA DE AGUA</strong> · Desbloquea el Libro de Oro ($49 MXN) para imprimir o guardar en PDF sin marca de agua.</span>
-        </div>
-        <div class="preview-watermark-layer" aria-hidden="true">
-          <div class="preview-watermark-stamp">VISTA PREVIA · BABYTRACK · $49 MXN</div>
-          <div class="preview-watermark-stamp">MUESTRA NO IMPRIMIBLE · LIBRO DE ORO</div>
-          <div class="preview-watermark-stamp">VISTA PREVIA · BABYTRACK · $49 MXN</div>
-        </div>`
-      : `<div class="watermark no-print">
-          <span>✨ Edición Editorial Desbloqueada — Lista para Imprimir o Guardar como PDF</span>
-        </div>`;
 
     return `<!DOCTYPE html>
 <html lang="es">
@@ -177,18 +134,14 @@ window.BabyExport = (() => {
   .gallery img { width: 100%; max-height: 240px; object-fit: cover; border-radius: 6px; padding: 6px 6px 18px 6px; background: #FFFDF9; border: 1px solid ${accents.border}; box-shadow: 0 6px 14px rgba(58,46,40,0.12); box-sizing: border-box; }
   .family-box { background: #FEF5D4; border: 2px dashed #C7A459; border-radius: 16px; padding: 20px; margin-top: 24px; break-inside: avoid; }
   .footprint { background: ${accents.paper}; border: 2px dashed ${accents.accent}; border-radius: 20px; padding: 32px; text-align: center; margin-top: 28px; page-break-before: always; }
-  .watermark { background: #FEF3C7; color: #92400E; border: 1px dashed #D97706; padding: 10px 14px; border-radius: 10px; font-family: Arial, sans-serif; font-size: 12px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
-  ${previewWatermarkCss}
   @media print { body { background: #fff; padding: 0; } .no-print { display: none !important; } }
 </style>
 </head>
 <body>
-  ${previewBannerHtml}
-
   <section class="cover">
     <div class="tape"></div><br>
     <div style="font-size:56px;">${metrics.sizeEmoji}</div>
-    <span class="badge">EDICIÓN DE RECUERDOS · DIARIO BABYTRACK</span>
+    <span class="badge">EDICIÓN FAMILIAR · DIARIO BABYTRACK</span>
     <h1>Nuestra Dulce Espera:<br>${esc(s.babyNickname)}</h1>
     <p class="sub">La historia de tus primeros nueve meses, escrita con amor por ${esc(s.momName)} y ${esc(s.dadName)}</p>
     <p style="margin-top:28px;font-family:Arial,sans-serif;font-size:13px;color:#7D6E65;">
@@ -253,10 +206,7 @@ window.BabyExport = (() => {
     setTimeout(() => URL.revokeObjectURL(url), 10000);
   }
 
-  async function printDocument(htmlContent, jobName = 'BabyTrack-PDF', options = {}) {
-    if (options.requireUnlock && !options.isUnlocked) {
-      return { ok: false, locked: true, error: 'El Libro de Oro debe estar desbloqueado para imprimir o guardar en PDF.' };
-    }
+  async function printDocument(htmlContent, jobName = 'BabyTrack-PDF') {
     if (window.BabyNative && typeof window.BabyNative.printHtml === 'function') {
       return await window.BabyNative.printHtml({ html: htmlContent, jobName });
     }

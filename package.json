@@ -1,8 +1,8 @@
 {
-  "name": "babytrack-app",
-  "version": "0.7.1",
-  "androidVersionCode": 10,
-  "description": "BabyTrack App Móvil Comercial (100% Local-First Android/iOS con Capacitor, IndexedDB, Modo Consulta y Libro de Oro PDF)",
+  "name": "mi-babytrack-personal",
+  "version": "1.0.0",
+  "androidVersionCode": 1,
+  "description": "Mi BabyTrack — Edición Personal y Familiar (100% Local-First, Sin Anuncios, Sin Pagos ni Enlaces Comerciales)",
   "main": "index.js",
   "scripts": {
     "build:web": "node scripts/build-web.mjs",
@@ -23,7 +23,6 @@
   },
   "homepage": "https://github.com/Aldini057/babytrack-app#readme",
   "dependencies": {
-    "@capacitor-community/admob": "^7.2.0",
     "@capacitor/android": "^7.6.10",
     "@capacitor/app": "^7.1.2",
     "@capacitor/core": "^7.6.10",

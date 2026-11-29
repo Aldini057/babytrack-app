@@ -1,4 +1,4 @@
-// BabyTrack Mobile — Controlador Principal Alpine.js (100% Local-First)
+// Mi BabyTrack (Edición Personal) — Controlador Principal Alpine.js (100% Privado, Sin Anuncios ni Pagos)
 function babyTrackApp() {
   return {
     loaded: false,
@@ -18,7 +18,6 @@ function babyTrackApp() {
     showApptModal: false,
     showStudyModal: false,
     showBookModal: false,
-    showTipModal: false,
     showShareCardModal: false,
     showChecklistModal: false,
     showChecklistCostModal: false,
@@ -47,7 +46,6 @@ function babyTrackApp() {
     // Bienestar fetal en tiempo real
     kickCounter: { count: 0, startedAtMs: null, elapsedSeconds: 0, intervalId: null },
     contractionTimer: { active: false, startedAtMs: null, lastStartedAtMs: null, elapsedSeconds: 0, intervalId: null },
-    adBannerHeightPx: 0,
     toastMessage: '',
 
     async init() {
@@ -74,18 +72,6 @@ function babyTrackApp() {
       if (window.BabyNative && typeof window.BabyNative.registerBackHandler === 'function') {
         window.BabyNative.registerBackHandler(() => this.handleBackAction());
       }
-
-      if (window.BabyNative && typeof window.BabyNative.onBannerSizeChange === 'function') {
-        window.BabyNative.onBannerSizeChange((height) => {
-          this.adBannerHeightPx = this.hideAdsForEthics ? 0 : Math.max(0, Number(height || 0));
-        });
-      }
-
-      this.$watch('hideAdsForEthics', () => this.syncAdBanner());
-      this.$watch('showOnboarding', () => this.syncAdBanner());
-      this.$watch('showBookPreviewModal', () => this.syncAdBanner());
-      this.$watch('viewerItem', () => this.syncAdBanner());
-      await this.syncAdBanner();
     },
 
     async persist() {
@@ -107,7 +93,6 @@ function babyTrackApp() {
     },
 
     handleBackAction() {
-      // 1. Cerrar visores de pantalla completa primero
       if (this.viewerItem) {
         this.viewerItem = null;
         return true;
@@ -117,12 +102,10 @@ function babyTrackApp() {
         return true;
       }
 
-      // 2. Cerrar modales y drawers abiertos
       const modalFlags = [
         'showChecklistCostModal',
         'showConsultationDrawer',
         'showBookModal',
-        'showTipModal',
         'showShareCardModal',
         'showApptModal',
         'showStudyModal',
@@ -138,13 +121,11 @@ function babyTrackApp() {
         }
       }
 
-      // 3. Regresar a la pestaña Inicio si está en otra sección
       if (!this.showOnboarding && this.activeTab !== 'inicio') {
         this.activeTab = 'inicio';
         return true;
       }
 
-      // 4. Ya en Inicio sin modales: permitir salida limpia de la app
       return false;
     },
 
@@ -189,45 +170,6 @@ function babyTrackApp() {
       return '';
     },
 
-    get isNativeApp() {
-      return !!(window.BabyNative && window.BabyNative.isNative());
-    },
-
-    get effectiveBottomAdHeight() {
-      if (this.hideAdsForEthics) return 0;
-      if (this.isNativeApp) return this.adBannerHeightPx || 0;
-      return 38;
-    },
-
-    get activeMilestonePrompt() {
-      const w = this.metrics.weeks;
-      const dismissed = this.state.settings.dismissedMilestones || [];
-      if (w >= 40 && !dismissed.includes(40)) return { week: 40, title: '¡Llegó el gran día (Semana 40)!', text: '¡Felicidades por traer a tu bebé al mundo! Si BabyTrack te acompañó con cariño, puedes invitarnos un café o descargar tu Libro de Oro.' };
-      if (w >= 24 && w < 40 && !dismissed.includes(24)) return { week: 24, title: '¡Semana 24 alcanzada!', text: 'Tu bebé ya te escucha hablar. ¿Te ha sido útil BabyTrack? Tu apoyo voluntario mantiene la app accesible y sin anuncios molestos.' };
-      if (w >= 12 && w < 24 && !dismissed.includes(12)) return { week: 12, title: '¡1er Trimestre completado!', text: '¡Felicidades por llegar a la semana 12! Si quieres apoyar este proyecto independiente, puedes dejarnos una propina simbólica.' };
-      return null;
-    },
-
-    get hideAdsForEthics() {
-      // Regla de oro ética: nunca mostrar banner en Modo Consulta Médica, Cronómetro de Contracciones, visores de pantalla completa, Onboarding o si ya se desbloqueó
-      if (this.state.settings.adsRemoved || this.state.settings.premiumBookUnlocked) return true;
-      if (this.showOnboarding) return true;
-      if (this.showConsultationDrawer) return true;
-      if (this.showBookPreviewModal || this.viewerItem) return true;
-      if (this.activeTab === 'medico' && this.medicalSubTab === 'bienestar' && this.contractionTimer.active) return true;
-      return false;
-    },
-
-    async syncAdBanner() {
-      if (!this.isNativeApp) return;
-      if (this.hideAdsForEthics) {
-        this.adBannerHeightPx = 0;
-        await window.BabyNative.hideBanner();
-      } else {
-        await window.BabyNative.showBanner(window.BabyMonetization?.ADMOB_TEST_BANNER_ANDROID);
-      }
-    },
-
     async completeOnboarding() {
       this.state.settings.babyNickname = (this.calibrateForm.babyNickname || 'Nuestro Bebé').trim();
       this.state.settings.momName = (this.calibrateForm.momName || 'Mamá').trim();
@@ -239,7 +181,7 @@ function babyTrackApp() {
       this.state.settings.onboarded = true;
       this.showOnboarding = false;
       await this.persist();
-      this.notify('¡Bienvenidos a BabyTrack! Todo guardado en tu teléfono.');
+      this.notify('¡Bienvenidos! Todo guardado en tu teléfono.');
     },
 
     async setGenderTheme(mode) {
@@ -397,15 +339,7 @@ function babyTrackApp() {
       window.open(BabyCalendar.buildGoogleCalendarUrl(appt, this.state.settings.babyNickname), '_blank');
     },
 
-    async downloadIcsFor(appt) {
-      const res = await BabyCalendar.downloadIcs(appt, this.state.settings.babyNickname);
-      if (res?.ok) {
-        this.notify(res.mode === 'native' ? 'Elige tu Calendario o dónde guardar la cita (.ics).' : 'Recordatorio .ics descargado.');
-      }
-      return res;
-    },
-
-    // --- ESTUDIOS, CONSULTAS, LAB Y ECOS (COMPRIMIDOS EN EL DISPOSITIVO) ---
+    // --- ESTUDIOS, CONSULTAS, LAB Y ECOS ---
     get medicalVisitResults() {
       const list = (this.state.studies || []).filter(s => ['DIAGNOSTICO', 'RECETA', 'DOCUMENTO_CLINICO'].includes(s.studyType));
       return this.visitFilter === 'ALL' ? list : list.filter(s => s.studyType === this.visitFilter);
@@ -575,7 +509,7 @@ function babyTrackApp() {
       await this.persist();
     },
 
-    // --- CHECKLIST + AFILIADOS AMAZON MX ---
+    // --- CHECKLIST & CONTROL DE PRESUPUESTO PERSONAL ---
     get filteredChecklist() {
       if (this.checklistCategory === 'ALL') return this.state.checklist;
       return this.state.checklist.filter(i => i.category === this.checklistCategory);
@@ -590,10 +524,6 @@ function babyTrackApp() {
       const doneEst = completedItems.reduce((acc, i) => acc + Number(i.estimatedCostMxn || 0), 0);
       const diff = act - doneEst;
       return { total: items.length, done, pct: items.length ? Math.round((done / items.length) * 100) : 0, est, act, doneEst, diff };
-    },
-
-    amazonLink(item) {
-      return BabyDB.amazonAffiliateUrl(item);
     },
 
     openChecklistCostModal(item, isEditing = false) {
@@ -651,8 +581,7 @@ function babyTrackApp() {
         estimatedCostMxn: Number(this.checkForm.estimatedCostMxn || 0),
         actualCostMxn: 0,
         isCompleted: false,
-        completedBy: null,
-        amazonQuery: this.checkForm.itemName.trim() + ' bebe'
+        completedBy: null
       });
       this.checkForm.itemName = '';
       this.checkForm.description = '';
@@ -759,7 +688,7 @@ function babyTrackApp() {
     async shareCardNative() {
       if (!this.shareCardPreviewUrl) await this.refreshShareCardPreview();
       const res = await window.BabyNative.shareImageAndText({
-        title: `BabyTrack · ${this.state.settings.babyNickname}`,
+        title: `Mi BabyTrack · ${this.state.settings.babyNickname}`,
         text: this.shareCardText,
         dataUrl: this.shareCardPreviewUrl,
         fileName: `babytrack-semana-${this.metrics.weeks}.png`
@@ -769,24 +698,7 @@ function babyTrackApp() {
       }
     },
 
-    async saveFamilyNoteLocal() {
-      const m = this.metrics;
-      this.state.journal.unshift({
-        id: this.nextId(),
-        authorRole: 'FAMILIA',
-        authorDisplayName: this.familyNoteForm.authorDisplayName.trim(),
-        title: this.familyNoteForm.title.trim(),
-        content: this.familyNoteForm.content.trim(),
-        gestationalWeek: m.weeks,
-        gestationalDay: m.days,
-        createdAt: new Date().toISOString()
-      });
-      this.familyNoteForm = { authorDisplayName: '', title: '', content: '' };
-      await this.persist();
-      this.notify('Mensaje familiar guardado en tu Diario privado.');
-    },
-
-    // --- EXPORTACIÓN DUAL (CRUDO GRATIS vs LIBRO DE ORO $49 MXN) + RESPALDO JSON ---
+    // --- EXPORTACIÓN PDF (EXPEDIENTE CLÍNICO Y LIBRO DE ORO LIBRE) + RESPALDO JSON ---
     async downloadRawClinicalReport() {
       const html = BabyExport.buildRawClinicalHtml(this.state, this.metrics);
       const jobName = `Expediente-Clinico-${BabyCalc.localIsoDate()}`;
@@ -799,66 +711,24 @@ function babyTrackApp() {
       return res;
     },
 
-    openMemoryBook(previewOnly = false) {
-      if (!previewOnly && this.state.settings.premiumBookUnlocked) {
-        return this.printMemoryBook();
-      }
-      const isWatermarked = !this.state.settings.premiumBookUnlocked;
-      this.bookPreviewHtml = BabyExport.buildMemoryBookHtml(this.state, this.metrics, isWatermarked);
+    openMemoryBook() {
+      this.bookPreviewHtml = BabyExport.buildMemoryBookHtml(this.state, this.metrics);
       this.showBookModal = false;
       this.showBookPreviewModal = true;
-      return { ok: true, mode: 'preview', watermarked: isWatermarked };
+      return { ok: true, mode: 'preview' };
     },
 
     async printMemoryBook() {
-      if (!this.state.settings.premiumBookUnlocked) {
-        this.openMemoryBook(true);
-        this.notify('Desbloquea el Libro de Oro ($49 MXN) para imprimir o guardar el PDF sin marca de agua.');
-        return { ok: false, locked: true };
-      }
-      const html = BabyExport.buildMemoryBookHtml(this.state, this.metrics, false);
+      const html = BabyExport.buildMemoryBookHtml(this.state, this.metrics);
       const cleanBaby = (this.state.settings.babyNickname || 'BabyTrack').replace(/[^0-9A-Za-zÁÉÍÓÚáéíóúÑñ_-]+/g, '-');
       const jobName = `Libro-de-Oro-${cleanBaby}-${BabyCalc.localIsoDate()}`;
-      const res = await BabyExport.printDocument(html, jobName, {
-        requireUnlock: true,
-        isUnlocked: true
-      });
+      const res = await BabyExport.printDocument(html, jobName);
       if (res?.ok) {
         this.notify(res.mode === 'native' ? 'Selecciona Guardar como PDF o tu impresora.' : 'Preparando PDF del Libro de Oro...');
       } else if (res?.error) {
         this.notify(res.error);
       }
       return res;
-    },
-
-    async unlockMemoryBookDemo() {
-      this.state.settings.premiumBookUnlocked = true;
-      this.state.settings.adsRemoved = true;
-      this.showBookModal = false;
-      if (this.showBookPreviewModal) {
-        this.bookPreviewHtml = BabyExport.buildMemoryBookHtml(this.state, this.metrics, false);
-      }
-      await this.persist();
-      this.notify('¡Libro de Oro desbloqueado y anuncios eliminados!');
-      return await this.printMemoryBook();
-    },
-
-    async supportWithTip(amountMxn) {
-      this.state.settings.adsRemoved = true;
-      const w = this.activeMilestonePrompt?.week;
-      if (w && !this.state.settings.dismissedMilestones.includes(w)) {
-        this.state.settings.dismissedMilestones.push(w);
-      }
-      this.showTipModal = false;
-      await this.persist();
-      this.notify(`¡Muchísimas gracias por tu apoyo de $${amountMxn} MXN!`);
-    },
-
-    async dismissMilestone(week) {
-      if (!this.state.settings.dismissedMilestones.includes(week)) {
-        this.state.settings.dismissedMilestones.push(week);
-        await this.persist();
-      }
     },
 
     async exportFullJsonBackup() {
@@ -869,8 +739,8 @@ function babyTrackApp() {
           content,
           fileName,
           mimeType: 'application/json;charset=utf-8',
-          title: `Respaldo BabyTrack · ${this.state.settings.babyNickname}`,
-          text: `Respaldo completo de BabyTrack (${BabyCalc.localIsoDate()})`,
+          title: `Respaldo Mi BabyTrack · ${this.state.settings.babyNickname}`,
+          text: `Respaldo completo de Mi BabyTrack (${BabyCalc.localIsoDate()})`,
           dialogTitle: 'Guardar o compartir respaldo .json'
         });
         if (res?.ok) {
@@ -902,6 +772,8 @@ function babyTrackApp() {
         const parsed = JSON.parse(text);
         if (!parsed.settings) throw new Error('Archivo de respaldo inválido');
         this.state = Object.assign(BabyDB.createDefaultState(), parsed);
+        this.state.settings = Object.assign(BabyDB.createDefaultState().settings, parsed.settings);
+        this.state.settings.onboarded = true;
         this.applyTheme(this.state.settings.genderMode || 'SURPRISE');
         await this.persist();
         this.notify('¡Respaldo restaurado correctamente!');
